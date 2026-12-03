@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pulse Drift — Playable Indie Web Demo | Vektor Studio</title>
+  <meta name="description" content="Pulse Drift is a fast-paced rhythmic neon arcade dodger & dash-action game built for Web, iOS, and Android by Vektor Studio." />
+  <meta property="og:title" content="Pulse Drift — Vektor Studio" />
+  <meta property="og:description" content="Weave through rhythmic bullet rings, phase-dash through prism drones, and trigger Overdrive Novas in this playable indie web demo." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070913'/%3E%3Cpolygon points='32,10 54,48 32,40 10,48' fill='none' stroke='%2322d3ee' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='30' r='5' fill='%23f43f5e'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <span class="brand-studio">VEKTOR STUDIO</span>
+          <h1 class="brand-title">PULSE DRIFT <span class="badge">v0.4.2 DEMO</span></h1>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="platform-pills">
+          <span class="pill">Web</span>
+          <span class="pill">iOS</span>
+          <span class="pill">Android</span>
+        </span>
+        <button id="btn-sound" class="icon-btn" type="button" title="Toggle Audio (M)" aria-label="Toggle Audio">
+          🔊 Sound On
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause Game" disabled>
+          ⏸ Pause
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-section">
+      <div class="canvas-frame" id="canvas-frame">
+        <canvas id="game-canvas" aria-label="Pulse Drift playable game arena"></canvas>
+
+        <!-- Live HUD -->
+        <div class="hud" id="hud" hidden>
+          <div class="hud-left">
+            <div class="stat-block">
+              <span class="stat-label">SCORE</span>
+              <span class="stat-value" id="hud-score">0</span>
+            </div>
+            <div class="stat-block">
+              <span class="stat-label">COMBO</span>
+              <span class="stat-value combo-accent" id="hud-combo">x1.0</span>
+            </div>
+            <div class="stat-block">
+              <span class="stat-label">WAVE</span>
+              <span class="stat-value" id="hud-wave">1</span>
+            </div>
+          </div>
+
+          <div class="hud-center" id="boss-hud" hidden>
+            <span class="boss-label" id="boss-name">PRISM WARDEN</span>
+            <div class="boss-bar-track">
+              <div class="boss-bar-fill" id="boss-bar-fill"></div>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="meter-group">
+              <div class="meter-label-row">
+                <span>SHIELD</span>
+                <span id="hud-hp-text">3 / 3</span>
+              </div>
+              <div class="hp-pips" id="hud-hp-pips">
+                <span class="pip active"></span>
+                <span class="pip active"></span>
+                <span class="pip active"></span>
+              </div>
+            </div>
+            <div class="meter-group">
+              <div class="meter-label-row">
+                <span>NOVA <kbd>E</kbd></span>
+                <span id="hud-nova-pct">0%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill nova-fill" id="hud-nova-fill"></div>
+              </div>
+            </div>
+            <div class="meter-group">
+              <div class="meter-label-row">
+                <span>DASH <kbd>SPACE</kbd></span>
+                <span id="hud-dash-status">READY</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill dash-fill" id="hud-dash-fill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wave Banner -->
+        <div class="wave-banner" id="wave-banner" aria-live="polite"></div>
+
+        <!-- Touch Action Buttons (visible on touch/small screens during gameplay) -->
+        <div class="touch-controls" id="touch-controls" hidden>
+          <button id="touch-dash" class="touch-btn touch-dash" type="button">DASH</button>
+          <button id="touch-nova" class="touch-btn touch-nova" type="button">NOVA</button>
+        </div>
+
+        <!-- Title Overlay -->
+        <div class="overlay" id="overlay-start">
+          <div class="overlay-card">
+            <div class="eyebrow">PLAYABLE ALPHA BUILD · 60 FPS CANVAS + WEB AUDIO SYNTH</div>
+            <h2 class="hero-title">PULSE <span>DRIFT</span></h2>
+            <p class="hero-copy">
+              Weave through rhythmic bullet rings, <strong>Phase-Dash</strong> through prism drones to shatter them,
+              collect resonance shards, and unleash <strong>Overdrive Novas</strong>.
+            </p>
+
+            <div class="controls-grid">
+              <div class="control-item">
+                <span class="control-keys"><kbd>WASD</kbd> / <kbd>Mouse</kbd> / Touch</span>
+                <span class="control-desc">Steer your craft</span>
+              </div>
+              <div class="control-item">
+                <span class="control-keys"><kbd>Space</kbd> / Click</span>
+                <span class="control-desc">Phase-Dash (invulnerable + slice enemies)</span>
+              </div>
+              <div class="control-item">
+                <span class="control-keys"><kbd>E</kbd> / Right-Click</span>
+                <span class="control-desc">Overdrive Nova (clear arena at 100%)</span>
+              </div>
+            </div>
+
+            <div class="best-strip" id="start-best-strip">
+              Best Score: <strong id="start-best-score">0</strong> · Highest Wave: <strong id="start-best-wave">0</strong>
+            </div>
+
+            <div class="overlay-cta-row">
+              <button id="btn-play" class="primary-btn" type="button">▶ LAUNCH DEMO</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay" id="overlay-pause" hidden>
+          <div class="overlay-card compact">
+            <div class="eyebrow">SIMULATION PAUSED</div>
+            <h2 class="sub-title">Take a Breather</h2>
+            <div class="overlay-cta-row">
+              <button id="btn-resume" class="primary-btn" type="button">▶ RESUME</button>
+              <button id="btn-restart-pause" class="secondary-btn" type="button">↻ RESTART</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="overlay" id="overlay-gameover" hidden>
+          <div class="overlay-card">
+            <div class="eyebrow danger">SIGNAL LOST</div>
+            <h2 class="sub-title">Run Summary</h2>
+            <div class="summary-grid">
+              <div class="summary-tile">
+                <span class="summary-label">FINAL SCORE</span>
+                <span class="summary-value" id="go-score">0</span>
+              </div>
+              <div class="summary-tile">
+                <span class="summary-label">WAVE REACHED</span>
+                <span class="summary-value" id="go-wave">1</span>
+              </div>
+              <div class="summary-tile">
+                <span class="summary-label">MAX COMBO</span>
+                <span class="summary-value" id="go-combo">x1.0</span>
+              </div>
+              <div class="summary-tile">
+                <span class="summary-label">DASH KILLS</span>
+                <span class="summary-value" id="go-kills">0</span>
+              </div>
+            </div>
+            <p class="record-banner" id="go-record" hidden>★ NEW PERSONAL BEST!</p>
+            <div class="overlay-cta-row">
+              <button id="btn-retry" class="primary-btn" type="button">↻ PLAY AGAIN</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <section class="info-grid" aria-label="About Pulse Drift and Development Roadmap">
+      <article class="info-card">
+        <h3>About the Game</h3>
+        <p>
+          <strong>Pulse Drift</strong> is an original indie arcade action game in active development by
+          <strong>Vektor Studio</strong>. Built from scratch with a custom deterministic 2D loop, procedural
+          Web Audio pentatonic synth engine, and responsive desktop + touch controls targeting
+          <strong>Web, iOS, and Android</strong>.
+        </p>
+        <ul class="feature-list">
+          <li>4 distinct enemy archetypes (Seekers, Splitters, Pulse Turrets, Laser Sweepers)</li>
+          <li>Every 5th wave: multi-phase <strong>Prism Warden</strong> boss encounter</li>
+          <li>Risk-reward Phase-Dash slicing with hitstop, particle bursts, and combo scaling</li>
+        </ul>
+      </article>
+
+      <article class="info-card">
+        <h3>Upcoming Roadmap</h3>
+        <ul class="roadmap-list">
+          <li><span class="tag done">Live</span> Core 60fps arena engine, procedural synth audio &amp; Boss Wave 5</li>
+          <li><span class="tag next">Next</span> WebGL2 bloom/chromatic shader pipeline &amp; 120Hz mobile optimization</li>
+          <li><span class="tag next">Next</span> Capacitor / native iOS &amp; Android haptics + Game Center / Play Games</li>
+          <li><span class="tag planned">Planned</span> Daily seeded runs, global ghost replays &amp; multi-language localization</li>
+        </ul>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <span>© 2026 Vektor Studio · Pulse Drift Playable Web Build</span>
+      <span>Controls: WASD / Arrows / Mouse / Touch · Space = Dash · E = Nova · P = Pause · M = Mute</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
